@@ -397,8 +397,11 @@ fun ArtHeader(
 fun ThemeToggle() {
     val ctx = LocalContext.current
     val dark = LocalDark.current
-    IconButton(onClick = { ThemeChoice.set(ctx, !dark) }) {
-        Icon(if (dark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, if (dark) "תצוגה בהירה" else "תצוגה כהה", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    IconButton(
+        onClick = { ThemeChoice.set(ctx, !dark) },
+        modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.75f)),
+    ) {
+        Icon(if (dark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, if (dark) "תצוגה בהירה" else "תצוגה כהה", tint = MaterialTheme.colorScheme.gold)
     }
 }
 

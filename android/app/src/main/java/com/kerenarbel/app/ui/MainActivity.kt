@@ -11,7 +11,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -183,6 +188,14 @@ private fun Root(nav: Nav) {
                 Screen.Events -> EventsScreen()
                 Screen.Messages -> MessagesScreen()
                 Screen.Player -> PlayerScreen()
+            }
+            // A soft band behind the status bar, so scrolled text never runs under the clock and icons.
+            if (!full) {
+                val bg = MaterialTheme.colorScheme.background
+                Box(
+                    Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars)
+                        .background(Brush.verticalGradient(listOf(bg, bg.copy(alpha = 0.9f)))),
+                )
             }
         }
     }
