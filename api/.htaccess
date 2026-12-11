@@ -1,0 +1,10 @@
+# Keren API - every request goes to index.php (the router). Deny the code and the cache.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^(src|cache)(/|$) - [F,L]
+RewriteRule ^config(\.local)?\.php$ - [F,L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [QSA,L]
+# Pass the Authorization header through (Apache drops it for PHP otherwise).
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

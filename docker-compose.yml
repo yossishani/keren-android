@@ -1,0 +1,38 @@
+# Keren app - local dev stack (owner 2026-12-11: "use container for that").
+# db: a copy of kerenarbel.com's WordPress database (MySQL 8.4 = production's version),
+#     loaded from the All-in-One WP Migration backup in D:\git\kerenarbel\database.sql.
+# Local only: bound to 127.0.0.1, dev password.
+name: keren
+services:
+  db:
+    image: mysql:8.4
+    container_name: keren-db
+    environment:
+      MYSQL_ROOT_PASSWORD: keren-dev
+      MYSQL_DATABASE: kerenarbel
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--max-allowed-packet=256M"]
+    ports:
+      - "127.0.0.1:3311:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-pkeren-dev"]
+      interval: 5s
+      retries: 30
+  api:
+    build: ./docker/api
+    container_name: keren-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      KEREN_DB_HOST: db
+      KEREN_DB_NAME: kerenarbel
+      KEREN_DB_USER: root
+      KEREN_DB_PASS: keren-dev
+    ports:
+      - "127.0.0.1:8095:80"
+    volumes:
+      - ./api:/var/www/html/api/v1      # same path as on the site: https://kerenarbel.com/api/v1/
+volumes:
+  dbdata:

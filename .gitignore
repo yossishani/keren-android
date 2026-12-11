@@ -1,0 +1,5 @@
+# local only
+.claude/settings.local.json
+api/config.local.php
+api/cache/*
+!api/cache/.htaccess
