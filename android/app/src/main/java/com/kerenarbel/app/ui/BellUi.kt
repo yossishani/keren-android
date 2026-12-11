@@ -115,7 +115,7 @@ fun BellScreen() {
             Button(
                 onClick = { BellService.start(ctx, s.copy(intervalMinutes = if (s.intervalMinutes < s.minutes) s.intervalMinutes else 0)) },
                 modifier = Modifier.fillMaxWidth().height(58.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.gold, contentColor = Palette.Background),
+                colors = accentButtonColors(),
             ) {
                 Icon(Icons.Default.PlayArrow, null)
                 Spacer(Modifier.width(8.dp))

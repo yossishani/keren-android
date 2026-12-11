@@ -204,7 +204,7 @@ private fun WelcomeCard(portrait: String?, item: Item?, fraction: Float?, resume
                         color = MaterialTheme.colorScheme.gold, trackColor = MaterialTheme.colorScheme.outlineVariant, drawStopIndicator = {},
                     )
                     Spacer(Modifier.height(10.dp))
-                    Button(onClick = { app.player.play(item) }, contentPadding = PaddingValues(horizontal = 18.dp)) {
+                    Button(onClick = { app.player.play(item) }, contentPadding = PaddingValues(horizontal = 18.dp), colors = accentButtonColors()) {
                         Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(if (resumed) "המשך האזנה" else "האזנה")

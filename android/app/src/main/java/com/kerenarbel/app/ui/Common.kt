@@ -54,6 +54,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -183,23 +185,38 @@ fun SectionTitle(text: String, action: String? = null, onAction: (() -> Unit)? =
     }
 }
 
+/** [art]: a picture from the art set for things that have none of their own (the articles). */
 @Composable
-fun Cover(url: String?, type: String, size: Dp, corner: Dp = 10.dp) {
+fun Cover(url: String?, type: String, size: Dp, corner: Dp = 10.dp, @DrawableRes art: Int? = null) {
     Box(
         Modifier.size(size).clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Icon(typeIcon(type), null, tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.6f), modifier = Modifier.size(size / 2.4f))
         if (url != null) AsyncImage(url, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        else if (art != null) Image(painterResource(art), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
+
+private val ART_SET = listOf(R.drawable.art_lotus, R.drawable.art_olive, R.drawable.art_mountain, R.drawable.art_enso, R.drawable.art_bowl, R.drawable.art_watercolor)
+
+/** The same picture for the same article, everywhere (its id decides). */
+@DrawableRes
+fun artFor(id: String): Int = ART_SET[Math.floorMod(id.hashCode(), ART_SET.size)]
+
+/** The main action's colour: luminous gold with a dark mark, by night and by day (play, start sitting). */
+@Composable
+fun accentButtonColors() = ButtonDefaults.buttonColors(containerColor = Palette.Gold, contentColor = Color(0xFF2B2310))
 
 /**
  * One episode / talk / article / playlist in a list: tap opens or plays; the menu saves it, adds it to a personal
  * list, downloads it. Shows how far it was listened to and whether it is on the phone.
  */
 @Composable
-fun ItemRow(item: Item, onOpen: () -> Unit, showCover: Boolean = true, note: String? = null, extraMenu: (@Composable (close: () -> Unit) -> Unit)? = null) {
+fun ItemRow(
+    item: Item, onOpen: () -> Unit, showCover: Boolean = true, note: String? = null, card: Boolean = false,
+    extraMenu: (@Composable (close: () -> Unit) -> Unit)? = null,
+) {
     val ctx = LocalContext.current
     val app = App.of(ctx)
     val lib by app.library.state.collectAsState()
@@ -209,12 +226,17 @@ fun ItemRow(item: Item, onOpen: () -> Unit, showCover: Boolean = true, note: Str
     var menu by remember { mutableStateOf(false) }
     var listDialog by remember { mutableStateOf(false) }
 
+    val shape = Modifier.let {
+        if (card) it.padding(horizontal = 20.dp, vertical = 5.dp).clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainer)
+        else it
+    }
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 20.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().then(shape).clickable(onClick = onOpen)
+            .padding(start = if (card) 10.dp else 20.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showCover) {
-            Cover(item.imageUrl, item.type, 56.dp)
+            Cover(item.imageUrl, item.type, if (card) 76.dp else 56.dp, 14.dp, art = if (item.type == "article") artFor(item.id) else null)
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -242,7 +264,10 @@ fun ItemRow(item: Item, onOpen: () -> Unit, showCover: Boolean = true, note: Str
             }
         }
         if (item.playable) {
-            FilledTonalIconButton(onClick = { app.player.play(item) }) { Icon(Icons.Default.PlayArrow, "האזנה") }
+            FilledTonalIconButton(
+                onClick = { app.player.play(item) },
+                colors = IconButtonDefaults.filledTonalIconButtonColors(containerColor = Palette.Gold.copy(alpha = 0.9f), contentColor = Color(0xFF2B2310)),
+            ) { Icon(Icons.Default.PlayArrow, "האזנה") }
         }
         Box {
             IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "עוד") }

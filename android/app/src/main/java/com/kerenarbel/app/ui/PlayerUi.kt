@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -107,16 +108,19 @@ fun PlayerScreen() {
             Text("שום דבר לא מתנגן", modifier = Modifier.padding(top = 80.dp))
             return@Column
         }
-        Spacer(Modifier.height(24.dp))
-        Box(contentAlignment = Alignment.Center) {
-            // a warm glow behind the cover
-            Box(Modifier.size(330.dp).background(Brush.radialGradient(listOf(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f), Color.Transparent))))
-            Box(Modifier.shadow(18.dp, RoundedCornerShape(24.dp))) { Cover(item.imageUrl, item.type, 270.dp, 24.dp) }
+        Spacer(Modifier.weight(1f))
+        // a warm glow behind the cover, drawn outside it (it takes no room)
+        val glow = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.28f)
+        Box(
+            Modifier.drawBehind { drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), radius = size.minDimension * 0.65f), radius = size.minDimension * 0.65f) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.shadow(18.dp, RoundedCornerShape(24.dp))) { Cover(item.imageUrl, item.type, 260.dp, 24.dp) }
         }
         Spacer(Modifier.height(20.dp))
         Text(item.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        item.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center) }
-        Spacer(Modifier.height(24.dp))
+        item.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2) }
+        Spacer(Modifier.weight(1f))
 
         // Time runs left to right on a seek bar, also in Hebrew apps (as in every player): keep it LTR.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -142,7 +146,7 @@ fun PlayerScreen() {
                     IconButton(onClick = { app.player.back() }) { Icon(Icons.Default.Replay, "15 שניות אחורה", modifier = Modifier.size(32.dp)) }
                     FilledIconButton(
                         onClick = { app.player.toggle() }, modifier = Modifier.size(76.dp),
-                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.gold, contentColor = Palette.Background),
+                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Palette.Gold, contentColor = Color(0xFF2B2310)),
                     ) {
                         Icon(if (st.playing) Icons.Default.Pause else Icons.Default.PlayArrow, if (st.playing) "השהיה" else "ניגון", modifier = Modifier.size(40.dp))
                     }
@@ -155,5 +159,6 @@ fun PlayerScreen() {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SPEEDS.forEach { sp -> FilterChip(selected = st.speed == sp, onClick = { app.player.setSpeed(sp) }, label = { Text("×$sp".replace(".0", "")) }, colors = goldChipColors()) }
         }
+        Spacer(Modifier.height(24.dp))
     }
 }
