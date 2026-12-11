@@ -42,10 +42,13 @@ data class Item(
     companion object {
         fun of(e: Episode, showTitle: String? = null) = Item(e.id, "episode", e.title, showTitle, e.imageUrl, e.audioUrl, e.duration, e.date)
         fun of(t: Talk) = Item(t.id, "talk", t.title, t.teachers, t.imageUrl, t.audioUrl, t.duration, t.recordedOn, t.youtubeId)
-        fun of(a: Article) = Item(a.id, "article", a.title, "${a.readingMinutes} דק׳ קריאה", a.imageUrl, a.audioUrl, null, a.date)
+        fun of(a: Article) = Item(a.id, "article", a.title.withoutByline(), "${a.readingMinutes} דק׳ קריאה", a.imageUrl, a.audioUrl, null, a.date)
         fun of(p: Playlist) = Item(p.id, "playlist", p.title, p.subtitle, p.imageUrl, null, null, null)
     }
 }
+
+/** Some article titles carry their byline ("… - נכתב על ידי קרן ארבל"); every screen says it anyway. */
+fun String.withoutByline() = replace(Regex("\\s*[-–]\\s*נכתב על ידי קרן ארבל\\s*$"), "")
 
 @Serializable
 data class UserList(val id: String, val name: String, val itemIds: List<String> = emptyList(), val createdAt: Long)

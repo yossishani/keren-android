@@ -12,7 +12,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material3.FilterChipDefaults
@@ -202,7 +206,23 @@ private val ART_SET = listOf(R.drawable.art_lotus, R.drawable.art_olive, R.drawa
 
 /** The same picture for the same article, everywhere (its id decides). */
 @DrawableRes
-fun artFor(id: String): Int = ART_SET[Math.floorMod(id.hashCode(), ART_SET.size)]
+fun artFor(id: String): Int = artAssigned[id] ?: ART_SET[(java.util.zip.CRC32().apply { update(id.toByteArray()) }.value % ART_SET.size).toInt()]
+
+private val artAssigned = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+/** Gives a list's articles the art set in turn (no two neighbours alike); artFor then answers the same for them. */
+fun assignArt(ids: List<String>) = ids.forEachIndexed { i, id -> artAssigned[id] = ART_SET[i % ART_SET.size] }
+
+/**
+ * Fades what it draws to nothing toward the right (absolute right, where Hebrew text starts): a true transparency
+ * mask, so a picture melts into whatever is behind it - no seam, no grey band.
+ */
+fun Modifier.fadeToRight(from: Float = 0.35f): Modifier = this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        drawRect(Brush.horizontalGradient(from to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+    }
 
 /** The main action's colour: luminous gold with a dark mark, by night and by day (play, start sitting). */
 @Composable
@@ -370,7 +390,7 @@ fun FadeInto(to: Color, horizontal: Boolean = true, vertical: Boolean = true, mo
  * along the crest (the hand-drawn stroke of the mockups).
  */
 @Composable
-fun WaveEdge(modifier: Modifier = Modifier, fill: Color = MaterialTheme.colorScheme.background, line: Color = MaterialTheme.colorScheme.gold.copy(alpha = 0.55f)) {
+fun WaveEdge(modifier: Modifier = Modifier, fill: Color = MaterialTheme.colorScheme.background, line: Color = MaterialTheme.colorScheme.gold.copy(alpha = 0.3f)) {
     Canvas(modifier.fillMaxWidth().height(44.dp)) {
         val w = size.width
         val h = size.height
@@ -383,7 +403,8 @@ fun WaveEdge(modifier: Modifier = Modifier, fill: Color = MaterialTheme.colorSch
             lineTo(w, h); lineTo(0f, h); close()
         }
         drawPath(body, fill)
-        drawPath(crest, line, style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round))
+        // owner 2026-12-11: "the line separator is too strong" - thin, and fading out at both ends
+        drawPath(crest, Brush.horizontalGradient(0f to Color.Transparent, 0.3f to line, 0.7f to line, 1f to Color.Transparent), style = Stroke(width = 0.8.dp.toPx(), cap = StrokeCap.Round))
     }
 }
 

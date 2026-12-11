@@ -88,11 +88,11 @@ fun BellScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ArtHeader(
             R.drawable.art_bowl, "פעמון מדיטציה",
-            if (lib.bellSessions > 0) "${lib.bellSessions} ישיבות · ${lib.bellMinutes} דקות של שקט" else "לשבת בשקט, עם צליל הפעמון",
+            if (lib.bellSessions > 0) "${lib.bellSessions} מדיטציות · ${lib.bellMinutes} דקות של שקט" else "מדיטציה עם צליל הפעמון",
             height = 240.dp, artWidthFraction = 0.8f, align = BiasAbsoluteAlignment(-1f, 0.55f),
         )
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Setting(Icons.Outlined.AvTimer, "משך הישיבה") {
+            Setting(Icons.Outlined.AvTimer, "משך המדיטציה") {
                 MINUTES.forEach { m -> FilterChip(selected = s.minutes == m, onClick = { s = s.copy(minutes = m) }, label = { Text("$m דק׳") }, colors = goldChipColors()) }
             }
             Setting(Icons.Outlined.NotificationsActive, "פעמון ביניים") {
@@ -119,7 +119,7 @@ fun BellScreen() {
             ) {
                 Icon(Icons.Default.PlayArrow, null)
                 Spacer(Modifier.width(8.dp))
-                Text("להתחיל לשבת", fontSize = 18.sp)
+                Text("התחלה", fontSize = 18.sp)
             }
             Text(
                 "אפשר לכבות את המסך - הפעמון יצלצל בזמן.",
@@ -194,7 +194,7 @@ private fun Sitting(r: BellRun) {
                         }
                         BellRun.Phase.DONE -> {
                             Text("🙏", fontSize = 44.sp)
-                            Text("סוף הישיבה", style = MaterialTheme.typography.titleLarge, color = Palette.Text, modifier = Modifier.padding(top = 8.dp))
+                            Text("סוף המדיטציה", style = MaterialTheme.typography.titleLarge, color = Palette.Text, modifier = Modifier.padding(top = 8.dp))
                             Text("${r.settings.minutes} דקות של שקט", style = MaterialTheme.typography.bodyMedium, color = Palette.TextSoft)
                         }
                     }
@@ -206,7 +206,7 @@ private fun Sitting(r: BellRun) {
                 border = BorderStroke(1.dp, Palette.Gold.copy(alpha = 0.6f)),
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.Text),
                 modifier = Modifier.padding(bottom = 40.dp).height(52.dp).width(180.dp),
-            ) { Text(if (r.phase == BellRun.Phase.DONE) "סיום" else "עצירה", fontSize = 17.sp) }
+            ) { Text(if (r.phase == BellRun.Phase.DONE) "סיום" else "הפסקה", fontSize = 17.sp) }
         }
     }
 }

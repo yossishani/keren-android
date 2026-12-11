@@ -64,3 +64,14 @@ from the site, WhatsApp join, YouTube pages (keep on YouTube + extract audio), n
   `'wp_config' => dirname(__DIR__, 2) . '/wp-config.php'`), never overwrites it.
 - MCP tools (yossishani repo): `./p/sync-to-kerenarbel.sh -p p` then `--run -m "…"` - ships p/mcp/keren-app.php.
   Deploy the API first: the tools call it.
+
+## App look (2026-12-11, owner-approved direction)
+- Art package (ChatGPT, `D:\downloads-new\keren_android_art_package.zip`): six decorative images in
+  `res/drawable-nodpi/art_*.webp` - never presented as real venues. Palette in `ui/Theme.kt` (`Palette`).
+- Night (deep olive + gold) is the default; day (warm ivory, olive, terracotta) via the moon/sun button (Home, articles).
+- Each tab opens with artwork fading into the page and a wave (`ArtHeader`, `WaveEdge`; its gold line kept faint -
+  owner: "too strong"). Picture cards (practice tiles, featured article, sitting) stay dark in both themes.
+- Articles have no images: `artFor(id)` gives each one from the art set (in list order on the Reading tab).
+- Main actions (play, start) are `Palette.Gold` with a dark mark in both themes. Reading pages stay plain.
+- Hebrew wording: the bell's buttons are התחלה / הפסקה; "מדיטציה", not "ישיבה"/"לשבת".
+- Portrait only. Use real content only: no invented topics, recommendations or event photos.

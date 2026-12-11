@@ -114,7 +114,7 @@ fun HomeScreen() {
                 // practice and study
                 item {
                     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        PracticeTile(R.drawable.art_bowl, "פעמון מדיטציה", "לשבת עכשיו", BiasAbsoluteAlignment(-0.6f, 0.4f), Modifier.weight(1f)) { nav.tab(Screen.Tab.Bell) }
+                        PracticeTile(R.drawable.art_bowl, "פעמון מדיטציה", "למדיטציה", BiasAbsoluteAlignment(-0.6f, 0.4f), Modifier.weight(1f)) { nav.tab(Screen.Tab.Bell) }
                         PracticeTile(R.drawable.art_lotus, "מאמרים", "לקרוא בשקט", Alignment.Center, Modifier.weight(1f)) { nav.tab(Screen.Tab.Read) }
                     }
                 }
