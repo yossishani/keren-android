@@ -2,6 +2,10 @@ package com.kerenarbel.app.ui
 
 import android.media.MediaPlayer
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -82,8 +86,8 @@ fun BellScreen() {
     val lib by App.of(ctx).library.state.collectAsState()
     var s by remember { mutableStateOf(BellSettings.load(ctx)) }
 
+    val nav = LocalNav.current
     val r = run
-    if (r != null) return Sitting(r)
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ArtHeader(
@@ -92,6 +96,8 @@ fun BellScreen() {
             height = 240.dp, artWidthFraction = 0.8f, align = BiasAbsoluteAlignment(-1f, 0.55f),
         )
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // a meditation is running (Back left its screen): the way back into it
+            if (r != null) ActiveCard(r) { nav.go(Screen.Sitting) }
             Setting(Icons.Outlined.AvTimer, "משך המדיטציה") {
                 MINUTES.forEach { m -> FilterChip(selected = s.minutes == m, onClick = { s = s.copy(minutes = m) }, label = { Text("$m דק׳") }, colors = goldChipColors()) }
             }
@@ -113,13 +119,16 @@ fun BellScreen() {
             }
             Spacer(Modifier.height(8.dp))
             Button(
-                onClick = { BellService.start(ctx, s.copy(intervalMinutes = if (s.intervalMinutes < s.minutes) s.intervalMinutes else 0)) },
+                onClick = {
+                    if (r == null) BellService.start(ctx, s.copy(intervalMinutes = if (s.intervalMinutes < s.minutes) s.intervalMinutes else 0))
+                    nav.go(Screen.Sitting)
+                },
                 modifier = Modifier.fillMaxWidth().height(58.dp),
                 colors = accentButtonColors(),
             ) {
                 Icon(Icons.Default.PlayArrow, null)
                 Spacer(Modifier.width(8.dp))
-                Text("התחלה", fontSize = 18.sp)
+                Text(if (r == null) "התחלה" else "חזרה למדיטציה", fontSize = 18.sp)
             }
             Text(
                 "אפשר לכבות את המסך - הפעמון יצלצל בזמן.",
@@ -128,6 +137,48 @@ fun BellScreen() {
             )
         }
     }
+}
+
+/** The meditation that runs while its screen is closed: the time left, tap to return. */
+@Composable
+private fun ActiveCard(r: BellRun, onOpen: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(Palette.Surface)
+            .border(1.dp, Palette.Gold.copy(alpha = 0.5f), MaterialTheme.shapes.medium).clickable(onClick = onOpen).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(if (r.phase == BellRun.Phase.DONE) "המדיטציה הסתיימה" else "מדיטציה פעילה", style = MaterialTheme.typography.titleMedium, color = Palette.Gold)
+            Text(
+                when (r.phase) {
+                    BellRun.Phase.PREPARING -> "מתיישבים · ${r.remainingSec} שנ׳"
+                    BellRun.Phase.SITTING -> "נותרו ${clock(r.remainingSec * 1000L)}"
+                    BellRun.Phase.DONE -> "${r.settings.minutes} דקות של שקט"
+                },
+                style = MaterialTheme.typography.bodyMedium, color = Palette.Text,
+            )
+        }
+        Icon(Icons.AutoMirrored.Filled.ArrowForward, "חזרה למדיטציה", tint = Palette.Gold)
+    }
+}
+
+/**
+ * The meditation's own screen (Screen.Sitting, over the bell tab): Back returns to the tab and the meditation goes
+ * on; הפסקה or סיום ends it and closes the screen.
+ */
+@Composable
+fun SittingScreen() {
+    val nav = LocalNav.current
+    val run by BellService.run.collectAsState()
+    val r = run
+    // Close only once it has run and ended: right after התחלה the service may not have reported yet.
+    var seen by remember { mutableStateOf(r != null) }
+    LaunchedEffect(r == null) {
+        if (r != null) seen = true
+        else if (seen && nav.current == Screen.Sitting) nav.back()
+    }
+    if (r != null) Sitting(r)
+    else Box(Modifier.fillMaxSize().background(Palette.Background))
 }
 
 @OptIn(ExperimentalLayoutApi::class)

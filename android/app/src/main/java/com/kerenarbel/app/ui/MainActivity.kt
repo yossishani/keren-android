@@ -63,6 +63,7 @@ sealed interface Screen {
     data object Events : Screen
     data object Messages : Screen
     data object Player : Screen
+    data object Sitting : Screen
 }
 
 /** A small back stack: each tab starts its own; Back pops, and from a tab's root goes Home, then leaves. */
@@ -135,7 +136,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent?) {
-        if (intent?.getStringExtra("tab") == "bell") nav.tab(Screen.Tab.Bell)
+        if (intent?.getStringExtra("tab") == "bell") {
+            nav.tab(Screen.Tab.Bell)
+            if (BellService.run.value != null) nav.go(Screen.Sitting)    // the bell's notification: back into the meditation
+        }
         if (intent?.getStringExtra("open") == "messages") { nav.tab(Screen.Tab.Home); nav.go(Screen.Messages) }
     }
 
@@ -148,8 +152,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Root(nav: Nav) {
     // The player and a running sitting have the whole screen.
-    val sitting by BellService.run.collectAsState()
-    val full = nav.current == Screen.Player || (nav.current == Screen.Tab.Bell && sitting != null)
+    val full = nav.current == Screen.Player || nav.current == Screen.Sitting
     // Screens draw up behind the status bar (their artwork reaches the top); each one pads what it must.
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -188,6 +191,7 @@ private fun Root(nav: Nav) {
                 Screen.Events -> EventsScreen()
                 Screen.Messages -> MessagesScreen()
                 Screen.Player -> PlayerScreen()
+                Screen.Sitting -> SittingScreen()
             }
             // A soft band behind the status bar, so scrolled text never runs under the clock and icons.
             if (!full) {
